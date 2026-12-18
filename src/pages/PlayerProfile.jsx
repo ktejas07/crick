@@ -12,6 +12,7 @@ import Badge from '../components/ui/Badge'
 import Spinner from '../components/ui/Spinner'
 import Button from '../components/ui/Button'
 import ProfilePhotoCropper from '../components/ProfilePhotoCropper'
+import PerformanceCharts from '../components/PerformanceCharts'
 import { aggregatePlayerStats, getPlayerMatchStats } from '../utils/statsHelper'
 import { getPlayerRating } from '../utils/playerRating'
 import useAuthStore from '../store/useAuthStore'
@@ -192,6 +193,9 @@ export default function PlayerProfile() {
             <StatBox label="Overs"   value={stats?.bowling?.overs || 0} color="text-white" />
           </div>
         </section>
+
+        {/* Performance Graphs */}
+        <PerformanceCharts matchHistory={matchHistory} />
 
         {/* Match History */}
         {matchHistory.length > 0 && (

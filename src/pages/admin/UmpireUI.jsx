@@ -24,6 +24,7 @@ import {
 } from '../../utils/cricketEngine'
 import { createPublicMatchView } from '../../utils/publicMatch'
 import { addNotificationsToBatch, getMatchNotifications } from '../../utils/notifications'
+import { currentRunRate, requiredRunRate } from '../../utils/statsHelper'
 
 // ─── Button configs ──────────────────────────────────────────────────────────
 const RUN_BUTTONS = [
@@ -794,6 +795,12 @@ export default function UmpireUI() {
   // ── LIVE UMPIRE UI ────────────────────────────────────────────────
   const battingTeamName = innings?.battingTeam === 'teamA' ? match.teamA?.name : match.teamB?.name
   const target = inningsIdx === 1 ? (match.innings?.[0]?.runs || 0) + 1 : null
+  const legalBallsBowled = (innings?.oversCompleted || 0) * 6 + (innings?.ballsInCurrentOver || 0)
+  const totalMatchBalls = (match?.overs || 0) * 6
+  const ballsLeft = Math.max(0, totalMatchBalls - legalBallsBowled)
+  const runsNeeded = target !== null ? Math.max(0, target - (innings?.runs || 0)) : null
+  const crr = currentRunRate(innings?.runs || 0, legalBallsBowled)
+  const rrr = target !== null ? requiredRunRate(target, innings?.runs || 0, ballsLeft) : null
   const currentBowlerHasBowled = Boolean(
     innings?.balls?.some(ball => ball.bowler === innings.currentBowler)
   )
@@ -826,6 +833,27 @@ export default function UmpireUI() {
               </p>
               <p className="text-white/30 text-xs">{match.overs} max</p>
             </div>
+          </div>
+
+          {/* Run rates & chase equation */}
+          <div className="flex flex-wrap items-center justify-between gap-2 mt-2.5 pt-2.5 border-t border-border/50 text-xs">
+            <div className="flex items-center gap-3">
+              <span className="text-white/60">
+                CRR: <strong className="text-white font-semibold">{crr}</strong>
+              </span>
+              {rrr !== null && (
+                <span className="text-white/60">
+                  RRR: <strong className="text-gold font-semibold">{rrr}</strong>
+                </span>
+              )}
+            </div>
+            {runsNeeded !== null && (
+              <span className={runsNeeded === 0 ? 'text-success font-semibold' : 'text-gold font-semibold'}>
+                {runsNeeded === 0
+                  ? 'Target achieved!'
+                  : `${runsNeeded} run${runsNeeded === 1 ? '' : 's'} needed in ${ballsLeft} ball${ballsLeft === 1 ? '' : 's'}`}
+              </span>
+            )}
           </div>
 
           {/* This over */}

@@ -1,19 +1,21 @@
 import { NavLink } from 'react-router-dom'
-import { Home, Users, Trophy, Shield } from 'lucide-react'
+import { Home, Users, Trophy, Shield, Award } from 'lucide-react'
 import useAuthStore from '../../store/useAuthStore'
 import { motion } from 'framer-motion'
 
 const playerLinks = [
-  { to: '/dashboard', icon: Home,   label: 'Home' },
-  { to: '/matches',   icon: Trophy, label: 'Matches' },
-  { to: '/players',   icon: Users,  label: 'Players' },
+  { to: '/dashboard',   icon: Home,   label: 'Home' },
+  { to: '/matches',     icon: Trophy, label: 'Matches' },
+  { to: '/leaderboard', icon: Award,  label: 'Ranks' },
+  { to: '/players',     icon: Users,  label: 'Players' },
 ]
 
 const adminLinks = [
-  { to: '/dashboard', icon: Home,   label: 'Home' },
-  { to: '/matches',   icon: Trophy, label: 'Matches' },
-  { to: '/players',   icon: Users,  label: 'Players' },
-  { to: '/admin',     icon: Shield, label: 'Admin' },
+  { to: '/dashboard',   icon: Home,   label: 'Home' },
+  { to: '/matches',     icon: Trophy, label: 'Matches' },
+  { to: '/leaderboard', icon: Award,  label: 'Ranks' },
+  { to: '/players',     icon: Users,  label: 'Players' },
+  { to: '/admin',       icon: Shield, label: 'Admin' },
 ]
 
 export default function BottomNav() {
@@ -29,7 +31,7 @@ export default function BottomNav() {
               {({ isActive }) => (
                 <motion.div
                   whileTap={{ scale: 0.88 }}
-                  className={`flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl transition-all duration-200 ${
+                  className={`flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl transition-all duration-200 ${
                     isActive ? 'text-gold' : 'text-white/40 hover:text-white/70'
                   }`}
                 >

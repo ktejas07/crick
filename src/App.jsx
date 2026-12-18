@@ -13,6 +13,7 @@ import Matches      from './pages/Matches'
 import LiveMatch    from './pages/LiveMatch'
 import Players      from './pages/Players'
 import PlayerProfile from './pages/PlayerProfile'
+import Leaderboard  from './pages/Leaderboard'
 import AdminPanel   from './pages/admin/AdminPanel'
 import CreateMatch  from './pages/admin/CreateMatch'
 import TeamBuilder  from './pages/admin/TeamBuilder'
@@ -55,6 +56,7 @@ export default function App() {
           <Route path="/match/:id"    element={<ProtectedRoute><LiveMatch /></ProtectedRoute>} />
           <Route path="/players"      element={<ProtectedRoute><Players /></ProtectedRoute>} />
           <Route path="/player/:id"   element={<ProtectedRoute><PlayerProfile /></ProtectedRoute>} />
+          <Route path="/leaderboard"  element={<ProtectedRoute><Leaderboard /></ProtectedRoute>} />
 
           {/* Admin routes */}
           <Route path="/admin"                           element={<AdminRoute><AdminPanel /></AdminRoute>} />
