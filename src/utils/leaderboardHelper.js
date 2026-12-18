@@ -27,14 +27,46 @@ export function buildLeaderboardData(players = [], matches = []) {
     const econNum = agg.bowling.balls > 0 ? Number(agg.bowling.economy) : Infinity
     const rating = getPlayerRating(agg)
 
+    // Sample-size confidence (full weight after 12 balls / 2 overs)
+    const batConfidence = Math.min(1, agg.batting.balls / 12)
+    const bowlConfidence = Math.min(1, agg.bowling.balls / 12)
+
+    const dismissals = Math.max(1, agg.batting.innings - agg.batting.notOuts)
+    const batAvgNum = agg.batting.innings > 0 ? agg.batting.runs / dismissals : 0
+
+    // Composite batting score: runs + average + confidence-weighted SR + milestones + innings
+    const battingScore = agg.batting.balls > 0
+      ? Number((
+          agg.batting.runs * 1.5 +
+          batAvgNum * 1.5 +
+          (srNum / 10) * batConfidence +
+          agg.batting.innings * 3 +
+          fifties * 12 +
+          thirties * 5 +
+          agg.batting.sixes * 2 +
+          agg.batting.fours
+        ).toFixed(1))
+      : 0
+
+    // Composite bowling score: wickets + confidence-weighted economy + spells + maidens + 3W hauls
+    const bowlingScore = agg.bowling.balls > 0
+      ? Number((
+          agg.bowling.wickets * 25 +
+          Math.max(0, 12 - econNum) * 4 * bowlConfidence +
+          agg.bowling.innings * 4 +
+          agg.bowling.maidens * 10 +
+          threeWickets * 15
+        ).toFixed(1))
+      : 0
+
     // All-rounder score: rewards players who contribute with BOTH bat and ball
     const hasBat = agg.batting.balls > 0
     const hasBowl = agg.bowling.balls > 0
     const allRounderScore =
       (hasBat && hasBowl ? 1000 : 0) +
       (rating || 0) * 10 +
-      agg.batting.runs * 0.25 +
-      agg.bowling.wickets * 8
+      battingScore * 0.5 +
+      bowlingScore * 0.5
 
     return {
       id: player.id,
@@ -42,6 +74,8 @@ export function buildLeaderboardData(players = [], matches = []) {
       photoURL: player.photoURL || '',
       totalMatches: agg.totalMatches,
       rating,
+      battingScore,
+      bowlingScore,
       allRounderScore,
       batting: {
         ...agg.batting,
@@ -75,8 +109,9 @@ export function getBattingRankings(entries) {
   return entries
     .filter(e => e.batting.balls > 0)
     .sort((a, b) => {
-      if (b.batting.srNum !== a.batting.srNum) return b.batting.srNum - a.batting.srNum
-      return b.batting.runs - a.batting.runs
+      if (b.battingScore !== a.battingScore) return b.battingScore - a.battingScore
+      if (b.batting.runs !== a.batting.runs) return b.batting.runs - a.batting.runs
+      return b.batting.srNum - a.batting.srNum
     })
 }
 
@@ -84,8 +119,9 @@ export function getBowlingRankings(entries) {
   return entries
     .filter(e => e.bowling.balls > 0)
     .sort((a, b) => {
-      if (a.bowling.econNum !== b.bowling.econNum) return a.bowling.econNum - b.bowling.econNum
-      return b.bowling.wickets - a.bowling.wickets
+      if (b.bowlingScore !== a.bowlingScore) return b.bowlingScore - a.bowlingScore
+      if (b.bowling.wickets !== a.bowling.wickets) return b.bowling.wickets - a.bowling.wickets
+      return a.bowling.econNum - b.bowling.econNum
     })
 }
 
@@ -162,7 +198,13 @@ export function getStatLeaders(entries) {
       title: 'Best Strike Rate',
       emoji: '🚀',
       accent: 'text-sapphire-light',
-      leaders: topBy(entries, e => e.batting.srNum, e => `${e.batting.strikeRate}`),
+      leaders: topBy(
+        entries.some(e => e.batting.balls >= 6)
+          ? entries.filter(e => e.batting.balls >= 6)
+          : entries,
+        e => e.batting.srNum,
+        e => `${e.batting.strikeRate}`,
+      ),
     },
     {
       key: 'economy',
@@ -170,7 +212,9 @@ export function getStatLeaders(entries) {
       emoji: '🛡️',
       accent: 'text-success',
       leaders: topBy(
-        entries.filter(e => e.bowling.balls > 0),
+        entries.some(e => e.bowling.balls >= 6)
+          ? entries.filter(e => e.bowling.balls >= 6)
+          : entries.filter(e => e.bowling.balls > 0),
         e => e.bowling.econNum === 0 ? 0.0001 : e.bowling.econNum,
         e => `${e.bowling.economy}`,
         false,

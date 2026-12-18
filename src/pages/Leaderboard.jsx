@@ -101,7 +101,7 @@ export default function Leaderboard() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="font-display font-bold text-2xl text-white">Leaderboard</h1>
-            <p className="text-white/40 text-xs">Rankings by Strike Rate, Economy & Milestones</p>
+            <p className="text-white/40 text-xs">Rankings by matches, runs, wickets, SR & economy</p>
           </div>
           <Badge variant="gold">{entries.length} players</Badge>
         </div>
@@ -171,11 +171,11 @@ export default function Leaderboard() {
               </div>
             )}
 
-            {/* ── BATTING RANKINGS (BY STRIKE RATE) ── */}
+            {/* ── BATTING RANKINGS ── */}
             {tab === 'batting' && (
               <div className="space-y-2.5">
                 <p className="text-white/40 text-xs">
-                  Ranked by Strike Rate (highest first)
+                  Ranked by runs, average, strike rate, milestones & matches
                 </p>
                 {battingRanks.length === 0 ? (
                   <EmptyState text="No batting innings recorded yet." />
@@ -196,13 +196,12 @@ export default function Leaderboard() {
                           <div className="flex-1 min-w-0">
                             <p className="font-semibold text-white text-sm truncate">{p.name}</p>
                             <p className="text-xs text-white/40">
-                              {p.batting.runs}R ({p.batting.balls}b) · {p.batting.fours}×4 · {p.batting.sixes}×6
-                              {p.batting.fifties > 0 ? ` · ${p.batting.fifties}×50` : ''}
+                              {p.totalMatches}M · Avg {p.batting.average} · SR {p.batting.strikeRate} · {p.batting.fours}×4 · {p.batting.sixes}×6
                             </p>
                           </div>
                           <div className="text-right flex-shrink-0">
-                            <p className="font-display font-black text-lg text-gold">{p.batting.strikeRate}</p>
-                            <p className="text-[10px] text-white/35">SR</p>
+                            <p className="font-display font-black text-lg text-gold">{p.batting.runs}</p>
+                            <p className="text-[10px] text-white/35">RUNS</p>
                           </div>
                         </div>
                       </Link>
@@ -212,11 +211,11 @@ export default function Leaderboard() {
               </div>
             )}
 
-            {/* ── BOWLING RANKINGS (BY ECONOMY) ── */}
+            {/* ── BOWLING RANKINGS ── */}
             {tab === 'bowling' && (
               <div className="space-y-2.5">
                 <p className="text-white/40 text-xs">
-                  Ranked by Economy Rate (lowest first)
+                  Ranked by wickets, economy, overs, maidens & matches
                 </p>
                 {bowlingRanks.length === 0 ? (
                   <EmptyState text="No bowling spells recorded yet." />
@@ -237,12 +236,12 @@ export default function Leaderboard() {
                           <div className="flex-1 min-w-0">
                             <p className="font-semibold text-white text-sm truncate">{p.name}</p>
                             <p className="text-xs text-white/40">
-                              {p.bowling.wickets}W · {Math.floor(p.bowling.balls / 6)}.{p.bowling.balls % 6} ov · Best {p.bowling.bestFigures}
+                              {p.totalMatches}M · {Math.floor(p.bowling.balls / 6)}.{p.bowling.balls % 6} ov · Econ {p.bowling.economy} · Best {p.bowling.bestFigures}
                             </p>
                           </div>
                           <div className="text-right flex-shrink-0">
-                            <p className="font-display font-black text-lg text-sapphire-light">{p.bowling.economy}</p>
-                            <p className="text-[10px] text-white/35">ECON</p>
+                            <p className="font-display font-black text-lg text-danger">{p.bowling.wickets}</p>
+                            <p className="text-[10px] text-white/35">WKTS</p>
                           </div>
                         </div>
                       </Link>
