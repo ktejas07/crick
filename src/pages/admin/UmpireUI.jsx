@@ -359,8 +359,15 @@ export default function UmpireUI() {
     if (!saved) return
     setShowBatsman(false)
     const replacing = Boolean(batsmanToReplace)
+    const existingBat = innings?.batting?.[uid]
     setBatsmanToReplace('')
-    toast.success(replacing ? `${getPlayerName(uid)} replaces the batter` : `${getPlayerName(uid)} is in`)
+    toast.success(
+      existingBat
+        ? `${getPlayerName(uid)} resumes (${existingBat.runs}* off ${existingBat.balls}b)`
+        : replacing
+          ? `${getPlayerName(uid)} replaces the batter`
+          : `${getPlayerName(uid)} is in`
+    )
   }
 
   // ── Select next bowler ────────────────────────────────────────────
@@ -877,20 +884,18 @@ export default function UmpireUI() {
                   {bat?.runs ?? 0}
                   <span className="text-white/30"> ({bat?.balls ?? 0}b)</span>
                 </p>
-                {(bat?.runs ?? 0) === 0 && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setBatsmanToReplace(uid === innings.striker ? 'striker' : 'nonStriker')
-                      setShowBatsman(true)
-                    }}
-                    disabled={saving}
-                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-white/50
-                               hover:text-gold disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <Pencil size={12} /> Change
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBatsmanToReplace(uid === innings.striker ? 'striker' : 'nonStriker')
+                    setShowBatsman(true)
+                  }}
+                  disabled={saving}
+                  className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-white/50
+                             hover:text-gold disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Pencil size={12} /> Change
+                </button>
               </div>
             )
           })}
@@ -1114,24 +1119,36 @@ export default function UmpireUI() {
       >
         <div className="space-y-2">
           <p className="text-white/40 text-xs mb-3">
-            {batsmanToReplace ? 'Select a replacement who has not batted yet' : 'Select the incoming batsman'}
+            {batsmanToReplace
+              ? 'Select a batter to come in (retired batters keep their score)'
+              : 'Select the incoming batsman'}
           </p>
-          {(innings?.battingTeam === 'teamA' ? match.teamA?.playerIds : match.teamB?.playerIds || [])
+          {((innings?.battingTeam === 'teamA' ? match.teamA?.playerIds : match.teamB?.playerIds) || [])
             .filter(uid => {
               const bat = innings?.batting?.[uid]
-              return !bat && uid !== innings?.striker && uid !== innings?.nonStriker
+              return !bat?.isOut && uid !== innings?.striker && uid !== innings?.nonStriker
             })
-            .map(uid => (
-              <button
-                key={uid}
-                onClick={() => handleSelectBatsman(uid)}
-                className="w-full flex items-center gap-3 bg-midnight-200 border border-border rounded-xl px-4 py-3
-                           hover:border-gold hover:bg-midnight-300 transition-all text-left"
-              >
-                <Avatar name={players[uid]?.name} photoURL={players[uid]?.photoURL} size="sm" />
-                <span className="text-white font-medium">{players[uid]?.name || uid}</span>
-              </button>
-            ))}
+            .map(uid => {
+              const bat = innings?.batting?.[uid]
+              return (
+                <button
+                  key={uid}
+                  onClick={() => handleSelectBatsman(uid)}
+                  className="w-full flex items-center justify-between gap-3 bg-midnight-200 border border-border rounded-xl px-4 py-3
+                             hover:border-gold hover:bg-midnight-300 transition-all text-left"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Avatar name={players[uid]?.name} photoURL={players[uid]?.photoURL} size="sm" />
+                    <span className="text-white font-medium truncate">{players[uid]?.name || uid}</span>
+                  </div>
+                  {bat && (
+                    <span className="text-xs font-semibold text-gold flex-shrink-0">
+                      Resume {bat.runs}* ({bat.balls}b)
+                    </span>
+                  )}
+                </button>
+              )
+            })}
         </div>
       </Modal>
 
