@@ -107,9 +107,10 @@ export default function LiveMatch() {
         )}
 
         {/* Toss result */}
-        {match.toss && match.status !== 'completed' && (
+        {match.toss?.choice && match.status !== 'completed' && (
           <p className="text-center text-xs text-white/40">
-            {match.toss.winner === 'teamA' ? match.teamA?.name : match.teamB?.name} won the toss and chose to{' '}
+            {match.toss.winner === 'teamA' ? match.teamA?.name : match.teamB?.name}{' '}
+            {match.toss.isRematchAdvantage ? 'won the previous match' : 'won the toss'} and chose to{' '}
             <span className="text-gold font-semibold">{match.toss.choice}</span>
           </p>
         )}

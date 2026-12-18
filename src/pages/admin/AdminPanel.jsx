@@ -129,6 +129,52 @@ export default function AdminPanel() {
     }
   }
 
+  const stripRematchSuffix = (title = '') =>
+    title
+      .replace(/(\s*\(Rematch\))+$/i, '')
+      .replace(/\s+\d+$/, '')
+      .trim()
+
+  const getNextRematchTitle = (match, existingMatches) => {
+    const fallback = `${match.teamA?.name || 'Team A'} vs ${match.teamB?.name || 'Team B'}`
+    const rawTitle = (match.title || fallback).trim()
+    const baseTitle = stripRematchSuffix(rawTitle) || fallback
+
+    let maxNum = 1
+    for (const existing of existingMatches) {
+      const candidate = (existing.title || '').trim()
+      const cleaned = candidate.replace(/(\s*\(Rematch\))+$/i, '').trim()
+      if (cleaned.toLowerCase() === baseTitle.toLowerCase()) {
+        maxNum = Math.max(maxNum, 1)
+        continue
+      }
+      if (cleaned.toLowerCase().startsWith(`${baseTitle.toLowerCase()} `)) {
+        const suffix = cleaned.slice(baseTitle.length).trim()
+        if (/^\d+$/.test(suffix)) {
+          maxNum = Math.max(maxNum, Number(suffix))
+        }
+      }
+    }
+
+    return `${baseTitle} ${maxNum + 1}`
+  }
+
+  const getPreviousMatchWinner = (match) => {
+    if (Array.isArray(match.innings) && match.innings.length >= 2) {
+      const [inn1, inn2] = match.innings
+      if (inn2.runs > inn1.runs) return inn2.battingTeam || null
+      if (inn1.runs > inn2.runs) return inn1.battingTeam || null
+      return null
+    }
+    if (match.status === 'completed' && match.result) {
+      const teamAName = match.teamA?.name || 'Team A'
+      const teamBName = match.teamB?.name || 'Team B'
+      if (match.result.startsWith(`${teamAName} won`)) return 'teamA'
+      if (match.result.startsWith(`${teamBName} won`)) return 'teamB'
+    }
+    return null
+  }
+
   const createRematch = async (match) => {
     if (!user?.uid) {
       toast.error('Please sign in again to create a match')
@@ -145,15 +191,19 @@ export default function AdminPanel() {
         name: match.teamB?.name || 'Team B',
         playerIds: Array.isArray(match.teamB?.playerIds) ? [...match.teamB.playerIds] : [],
       }
+      const previousWinner = getPreviousMatchWinner(match)
       const matchRef = await addDoc(collection(db, 'matches'), {
-        title: `${match.title || `${teamA.name} vs ${teamB.name}`} (Rematch)`,
+        title: getNextRematchTitle(match, matches),
         venue: match.venue || 'TBD',
         overs: match.overs || 10,
-        status: 'scheduled',
+        status: previousWinner ? 'toss' : 'scheduled',
         teamA,
         teamB,
         innings: [],
-        toss: null,
+        toss: previousWinner
+          ? { winner: previousWinner, side: null, choice: null, isRematchAdvantage: true }
+          : null,
+        isRematch: true,
         result: null,
         createdBy: user.uid,
         createdAt: serverTimestamp(),

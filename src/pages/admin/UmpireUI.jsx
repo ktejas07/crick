@@ -18,7 +18,7 @@ import {
   getChaseWinResult,
   getMatchResult,
   formatOvers,
-  getCurrentOverBalls,
+  getCurrentOverSlots,
   DELIVERY_TYPES,
   WICKET_TYPES,
 } from '../../utils/cricketEngine'
@@ -122,6 +122,7 @@ export default function UmpireUI() {
   const getPlayerName = useCallback((uid) =>
     players[uid]?.name?.split(' ')[0] || uid?.slice(0, 6) || '?', [players])
 
+  const isRematchAdvantage = Boolean(match?.toss?.isRematchAdvantage)
   const tossWinnerId = isTossing ? null : tossWinner || match?.toss?.winner || null
   const tossSideResult = tossSide || match?.toss?.side
     || (match?.toss?.winner ? (match.toss.winner === 'teamA' ? 'heads' : 'tails') : null)
@@ -163,8 +164,7 @@ export default function UmpireUI() {
     ? innings2Bowler
     : innings2BowlingIds[0] || ''
 
-  const currentOverBalls = innings ? getCurrentOverBalls(innings) : []
-  const slots            = Array.from({ length: 6 }, (_, i) => currentOverBalls[i] || null)
+  const slots = innings ? getCurrentOverSlots(innings) : Array(6).fill(null)
 
   const persistMatchUpdates = useCallback(async (updates, additionalNotifications = []) => {
     const batch = writeBatch(db)
@@ -431,8 +431,10 @@ export default function UmpireUI() {
       }, [{
         id: `match-${matchId}-toss-decision`,
         type: 'toss-decision',
-        title: 'The toss is decided',
-        message: `${tossWinnerName} won the toss and chose to ${tossChoice} first. ${battingTeamName} will bat first.`,
+        title: isRematchAdvantage ? 'Rematch decision is in' : 'The toss is decided',
+        message: isRematchAdvantage
+          ? `${tossWinnerName} won the previous match and chose to ${tossChoice} first. ${battingTeamName} will bat first.`
+          : `${tossWinnerName} won the toss and chose to ${tossChoice} first. ${battingTeamName} will bat first.`,
         matchId,
         recipients: [...new Set([
           ...(match.teamA?.playerIds || []),
@@ -582,11 +584,18 @@ export default function UmpireUI() {
       <AppLayout title="Umpire" backTo="/admin">
         <div className="page-container pt-4 space-y-5 toss-page">
           <div className="toss-page-heading">
-            <p className="toss-eyebrow"><Sparkles size={13} /> THE MOMENT BEFORE THE MATCH</p>
+            <p className="toss-eyebrow">
+              <Sparkles size={13} /> {isRematchAdvantage ? 'REMATCH · NO TOSS NEEDED' : 'THE MOMENT BEFORE THE MATCH'}
+            </p>
             <h1 className="font-display font-bold text-2xl text-white">{match.title}</h1>
-            <p className="text-white/40 text-sm">Let the coin decide who calls the first move.</p>
+            <p className="text-white/40 text-sm">
+              {isRematchAdvantage
+                ? `${tossTeamName} won the last match and gets first call.`
+                : 'Let the coin decide who calls the first move.'}
+            </p>
           </div>
 
+          {!isRematchAdvantage && (
           <section className="toss-stage" aria-label="Coin toss">
             <div className="toss-team-label toss-team-heads">
               <span className="toss-side-label">HEADS</span>
@@ -684,6 +693,7 @@ export default function UmpireUI() {
               </button>
             )}
           </section>
+          )}
 
           <AnimatePresence>
             {tossWinnerId && (
@@ -695,8 +705,8 @@ export default function UmpireUI() {
               >
                 <div className="toss-setup-heading">
                   <div>
-                    <p className="toss-eyebrow">THE CAPTAIN’S CALL</p>
-                    <h2>{tossTeamName} won the toss</h2>
+                    <p className="toss-eyebrow">{isRematchAdvantage ? 'PREVIOUS WINNER’S CALL' : 'THE CAPTAIN’S CALL'}</p>
+                    <h2>{isRematchAdvantage ? `${tossTeamName} won the previous match` : `${tossTeamName} won the toss`}</h2>
                   </div>
                   <span className="toss-setup-icon"><Zap size={17} /></span>
                 </div>
@@ -819,7 +829,7 @@ export default function UmpireUI() {
           </div>
 
           {/* This over */}
-          <div className="flex gap-1.5 mt-3">
+          <div className="flex flex-wrap gap-1.5 mt-3">
             {slots.map((b, i) => <BallDot key={i} ball={b} />)}
           </div>
         </motion.div>

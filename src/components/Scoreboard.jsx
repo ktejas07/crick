@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion'
-import { getCurrentOverBalls } from '../utils/cricketEngine'
+import { getCurrentOverSlots } from '../utils/cricketEngine'
 
 const BallIndicator = ({ ball }) => {
   if (!ball) return <div className="ball-dot ball-dot-empty" />
@@ -30,9 +30,7 @@ export default function Scoreboard({ match, inningsIndex = 0 }) {
   const innings = match.innings?.[inningsIndex]
   if (!innings) return null
 
-  const currentBalls = getCurrentOverBalls(innings)
-  // Pad to 6 slots
-  const slots = Array.from({ length: 6 }, (_, i) => currentBalls[i] || null)
+  const slots = getCurrentOverSlots(innings)
 
   const overs = `${innings.oversCompleted}.${innings.ballsInCurrentOver}`
   const teamName = innings.battingTeam === 'teamA' ? match.teamA?.name : match.teamB?.name
@@ -94,7 +92,7 @@ export default function Scoreboard({ match, inningsIndex = 0 }) {
       {/* Current over balls */}
       <div>
         <p className="text-white/40 text-xs mb-2">This over</p>
-        <div className="flex gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           {slots.map((ball, i) => (
             <BallIndicator key={i} ball={ball} />
           ))}

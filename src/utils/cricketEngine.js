@@ -383,13 +383,21 @@ export function economy(runs, balls) {
 }
 
 /**
- * Get current over balls for display (last up to 6 legal balls).
+ * Get all balls bowled in the current over (including wides and no-balls).
  */
 export function getCurrentOverBalls(innings) {
   const currentOver = innings.oversCompleted
-  return innings.balls
-    .filter(b => b.over === currentOver)
-    .slice(-6)
+  return innings.balls.filter(b => b.over === currentOver)
+}
+
+/**
+ * Get current over balls padded with empty slots for remaining legal balls.
+ */
+export function getCurrentOverSlots(innings) {
+  if (!innings) return Array(6).fill(null)
+  const balls = getCurrentOverBalls(innings)
+  const remainingLegal = Math.max(0, 6 - (innings.ballsInCurrentOver || 0))
+  return [...balls, ...Array(remainingLegal).fill(null)]
 }
 
 /**
