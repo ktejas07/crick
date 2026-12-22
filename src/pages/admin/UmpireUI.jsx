@@ -70,6 +70,7 @@ export default function UmpireUI() {
   const [showWicket,   setShowWicket]   = useState(false)
   const [showBatsman,  setShowBatsman]  = useState(false)
   const [showBowler,   setShowBowler]   = useState(false)
+  const [pendingBowlerAfterBatsman, setPendingBowlerAfterBatsman] = useState(false)
   const [batsmanToReplace, setBatsmanToReplace] = useState('')
   const [showEnd,      setShowEnd]      = useState(false)
 
@@ -273,6 +274,9 @@ export default function UmpireUI() {
           newInnings = { ...newInnings, striker: remainingBatter, nonStriker: null }
           await saveInnings(newInnings)
           toast('Last batter continues alone')
+          if (needsNewBowler) {
+            setTimeout(() => setShowBowler(true), 300)
+          }
           return
         }
       }
@@ -282,6 +286,9 @@ export default function UmpireUI() {
       if (availableBatsmen.length === 0) {
         setShowEnd(true)
         return
+      }
+      if (needsNewBowler) {
+        setPendingBowlerAfterBatsman(true)
       }
       setTimeout(() => setShowBatsman(true), 400)
       return
@@ -344,6 +351,7 @@ export default function UmpireUI() {
   // ── Undo ──────────────────────────────────────────────────────────
   const handleUndo = async () => {
     if (!innings?.balls?.length) { toast.error('Nothing to undo'); return }
+    setPendingBowlerAfterBatsman(false)
     const rebuilt = undoLastBall(innings)
     await saveInnings(rebuilt)
     toast.success('Last ball undone')
@@ -368,6 +376,10 @@ export default function UmpireUI() {
           ? `${getPlayerName(uid)} replaces the batter`
           : `${getPlayerName(uid)} is in`
     )
+    if (pendingBowlerAfterBatsman) {
+      setPendingBowlerAfterBatsman(false)
+      setTimeout(() => setShowBowler(true), 300)
+    }
   }
 
   // ── Select next bowler ────────────────────────────────────────────
