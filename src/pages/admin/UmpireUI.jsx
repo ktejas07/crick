@@ -28,19 +28,19 @@ import { currentRunRate, requiredRunRate } from '../../utils/statsHelper'
 
 // ─── Button configs ──────────────────────────────────────────────────────────
 const RUN_BUTTONS = [
-  { label: '0', runs: 0, color: 'bg-midnight-300 border-border text-white/80',        size: 'normal' },
-  { label: '1', runs: 1, color: 'bg-midnight-300 border-border text-white',            size: 'normal' },
-  { label: '2', runs: 2, color: 'bg-midnight-300 border-border text-white',            size: 'normal' },
-  { label: '3', runs: 3, color: 'bg-midnight-300 border-border text-white',            size: 'normal' },
-  { label: '4', runs: 4, color: 'bg-sapphire border-sapphire text-white',             size: 'large'  },
-  { label: '6', runs: 6, color: 'bg-gold border-gold text-midnight font-black',       size: 'large'  },
+  { label: '0', runs: 0, color: 'bg-midnight-300 border-border text-white/80', size: 'normal' },
+  { label: '1', runs: 1, color: 'bg-midnight-300 border-border text-white', size: 'normal' },
+  { label: '2', runs: 2, color: 'bg-midnight-300 border-border text-white', size: 'normal' },
+  { label: '3', runs: 3, color: 'bg-midnight-300 border-border text-white', size: 'normal' },
+  { label: '4', runs: 4, color: 'bg-sapphire border-sapphire text-white', size: 'large' },
+  { label: '6', runs: 6, color: 'bg-gold border-gold text-midnight font-black', size: 'large' },
 ]
 
 const EXTRA_BUTTONS = [
-  { label: 'WD',   type: DELIVERY_TYPES.WIDE,   color: 'bg-yellow-500/20 border-yellow-500/50 text-yellow-300' },
-  { label: 'NB',   type: DELIVERY_TYPES.NOBALL,  color: 'bg-orange-500/20 border-orange-500/50 text-orange-300' },
-  { label: 'BYE',  type: DELIVERY_TYPES.BYE,     color: 'bg-white/10 border-white/20 text-white/70' },
-  { label: 'LB',   type: DELIVERY_TYPES.LEGBYE,  color: 'bg-white/10 border-white/20 text-white/70' },
+  { label: 'WD', type: DELIVERY_TYPES.WIDE, color: 'bg-yellow-500/20 border-yellow-500/50 text-yellow-300' },
+  { label: 'NB', type: DELIVERY_TYPES.NOBALL, color: 'bg-orange-500/20 border-orange-500/50 text-orange-300' },
+  { label: 'BYE', type: DELIVERY_TYPES.BYE, color: 'bg-white/10 border-white/20 text-white/70' },
+  { label: 'LB', type: DELIVERY_TYPES.LEGBYE, color: 'bg-white/10 border-white/20 text-white/70' },
 ]
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -48,11 +48,11 @@ function BallDot({ ball }) {
   if (!ball) return <div className="ball-dot ball-dot-empty" />
   let cls = 'ball-dot-normal'
   let label = ball.runs ?? '·'
-  if (ball.isWicket)               { cls = 'ball-dot-wicket'; label = 'W' }
-  else if (ball.type === 'wide')   { cls = 'ball-dot-wide';   label = 'Wd' }
+  if (ball.isWicket) { cls = 'ball-dot-wicket'; label = 'W' }
+  else if (ball.type === 'wide') { cls = 'ball-dot-wide'; label = 'Wd' }
   else if (ball.type === 'noball') { cls = 'ball-dot-noball'; label = 'NB' }
-  else if (ball.runs === 4)        { cls = 'ball-dot-four' }
-  else if (ball.runs === 6)        { cls = 'ball-dot-six' }
+  else if (ball.runs === 4) { cls = 'ball-dot-four' }
+  else if (ball.runs === 6) { cls = 'ball-dot-six' }
   return <div className={`ball-dot ${cls}`}>{label}</div>
 }
 
@@ -61,27 +61,28 @@ export default function UmpireUI() {
   const { id: matchId } = useParams()
   const reduceMotion = useReducedMotion()
 
-  const [match,   setMatch]   = useState(null)
+  const [match, setMatch] = useState(null)
   const [players, setPlayers] = useState({}) // uid → profile
   const [loading, setLoading] = useState(true)
-  const [saving,  setSaving]  = useState(false)
+  const [saving, setSaving] = useState(false)
 
   // Modals
-  const [showWicket,   setShowWicket]   = useState(false)
-  const [showBatsman,  setShowBatsman]  = useState(false)
-  const [showBowler,   setShowBowler]   = useState(false)
+  const [showWicket, setShowWicket] = useState(false)
+  const [showBatsman, setShowBatsman] = useState(false)
+  const [showBowler, setShowBowler] = useState(false)
   const [pendingBowlerAfterBatsman, setPendingBowlerAfterBatsman] = useState(false)
+  const [mandatoryBatsmanSelection, setMandatoryBatsmanSelection] = useState(false)
   const [batsmanToReplace, setBatsmanToReplace] = useState('')
-  const [showEnd,      setShowEnd]      = useState(false)
+  const [showEnd, setShowEnd] = useState(false)
 
   // Pending delivery (for extras + runs combination)
   const [pendingDelivery, setPendingDelivery] = useState(null)
-  const [pendingExtra, setPendingExtra]       = useState(null) // 'wide'|'noball' etc waiting for run count
+  const [pendingExtra, setPendingExtra] = useState(null) // 'wide'|'noball' etc waiting for run count
 
   // Wicket form
-  const [wicketType,       setWicketType]       = useState(WICKET_TYPES[0])
-  const [fielder,          setFielder]           = useState('')
-  const [dismissedBatter,  setDismissedBatter]   = useState('striker')
+  const [wicketType, setWicketType] = useState(WICKET_TYPES[0])
+  const [fielder, setFielder] = useState('')
+  const [dismissedBatter, setDismissedBatter] = useState('striker')
 
   // Toss
   const [tossWinner, setTossWinner] = useState(null)
@@ -118,8 +119,8 @@ export default function UmpireUI() {
 
   // ── Derived state ─────────────────────────────────────────────────
   const inningsIdx = match?.status === 'innings2' ? 1 : 0
-  const innings    = match?.innings?.[inningsIdx]
-  const isLive     = match?.status === 'innings1' || match?.status === 'innings2'
+  const innings = match?.innings?.[inningsIdx]
+  const isLive = match?.status === 'innings1' || match?.status === 'innings2'
 
   const getPlayerName = useCallback((uid) =>
     players[uid]?.name?.split(' ')[0] || uid?.slice(0, 6) || '?', [players])
@@ -194,7 +195,7 @@ export default function UmpireUI() {
     setSaving(true)
     try {
       const updatedMatch = { ...match }
-      const newInnings   = [...(updatedMatch.innings || [])]
+      const newInnings = [...(updatedMatch.innings || [])]
       newInnings[inningsIdx] = updatedInnings
       await persistMatchUpdates({
         innings: newInnings,
@@ -217,9 +218,9 @@ export default function UmpireUI() {
     // Annotate with striker/bowler snapshots for undo
     const annotated = {
       ...delivery,
-      strikerBefore:    innings.striker,
+      strikerBefore: innings.striker,
       nonStrikerBefore: innings.nonStriker,
-      bowlerBefore:     innings.currentBowler,
+      bowlerBefore: innings.currentBowler,
     }
 
     const result = processDelivery(innings, annotated)
@@ -275,6 +276,9 @@ export default function UmpireUI() {
           await saveInnings(newInnings)
           toast('Last batter continues alone')
           if (needsNewBowler) {
+            // The over has ended and no replacement batter is available.
+            // Keep the umpire on the bowler selection until it is completed.
+            setPendingBowlerAfterBatsman(true)
             setTimeout(() => setShowBowler(true), 300)
           }
           return
@@ -287,9 +291,8 @@ export default function UmpireUI() {
         setShowEnd(true)
         return
       }
-      if (needsNewBowler) {
-        setPendingBowlerAfterBatsman(true)
-      }
+      setMandatoryBatsmanSelection(true)
+      setPendingBowlerAfterBatsman(Boolean(needsNewBowler))
       setTimeout(() => setShowBatsman(true), 400)
       return
     }
@@ -335,9 +338,9 @@ export default function UmpireUI() {
       ? innings.nonStriker
       : innings.striker
     handleDelivery({
-      type:           DELIVERY_TYPES.NORMAL,
-      runs:           0,
-      isWicket:       true,
+      type: DELIVERY_TYPES.NORMAL,
+      runs: 0,
+      isWicket: true,
       wicketType,
       fielder,
       dismissedBatter: dismissed,
@@ -352,6 +355,7 @@ export default function UmpireUI() {
   const handleUndo = async () => {
     if (!innings?.balls?.length) { toast.error('Nothing to undo'); return }
     setPendingBowlerAfterBatsman(false)
+    setMandatoryBatsmanSelection(false)
     const rebuilt = undoLastBall(innings)
     await saveInnings(rebuilt)
     toast.success('Last ball undone')
@@ -366,6 +370,7 @@ export default function UmpireUI() {
     const saved = await saveInnings(newInn)
     if (!saved) return
     setShowBatsman(false)
+    setMandatoryBatsmanSelection(false)
     const replacing = Boolean(batsmanToReplace)
     const existingBat = innings?.batting?.[uid]
     setBatsmanToReplace('')
@@ -377,7 +382,8 @@ export default function UmpireUI() {
           : `${getPlayerName(uid)} is in`
     )
     if (pendingBowlerAfterBatsman) {
-      setPendingBowlerAfterBatsman(false)
+      // Keep this flag set while the bowler modal is open. It prevents
+      // outside-click/Escape from dismissing the required selection.
       setTimeout(() => setShowBowler(true), 300)
     }
   }
@@ -385,8 +391,10 @@ export default function UmpireUI() {
   // ── Select next bowler ────────────────────────────────────────────
   const handleSelectBowler = async (uid) => {
     const newInn = { ...innings, currentBowler: uid }
-    await saveInnings(newInn)
+    const saved = await saveInnings(newInn)
+    if (!saved) return
     setShowBowler(false)
+    setPendingBowlerAfterBatsman(false)
     toast.success(`${getPlayerName(uid)} to bowl`)
   }
 
@@ -420,8 +428,8 @@ export default function UmpireUI() {
     if (battingPlayerIds.length < 2) { toast.error('Need at least 2 players in batting team'); return }
     if (bowlingPlayerIds.length < 1) { toast.error('Need at least 1 player in bowling team'); return }
 
-    const firstBatsman1  = openingPlayerIds.includes(openingStrikerId) ? openingStrikerId : battingPlayerIds[0]
-    const firstBatsman2  = openingPlayerIds.includes(openingNonStrikerId) && openingNonStrikerId !== firstBatsman1
+    const firstBatsman1 = openingPlayerIds.includes(openingStrikerId) ? openingStrikerId : battingPlayerIds[0]
+    const firstBatsman2 = openingPlayerIds.includes(openingNonStrikerId) && openingNonStrikerId !== firstBatsman1
       ? openingNonStrikerId
       : battingPlayerIds.find(uid => uid !== firstBatsman1)
     const firstBowler = openingBowlerIds.includes(openingBowlerId) ? openingBowlerId : ''
@@ -445,8 +453,8 @@ export default function UmpireUI() {
 
     try {
       await persistMatchUpdates({
-        status:  'innings1',
-        toss:    { ...match.toss, winner: tossWinnerId, side: tossSideResult, choice: tossChoice },
+        status: 'innings1',
+        toss: { ...match.toss, winner: tossWinnerId, side: tossSideResult, choice: tossChoice },
         innings: [newInnings],
       }, [{
         id: `match-${matchId}-toss-decision`,
@@ -616,103 +624,103 @@ export default function UmpireUI() {
           </div>
 
           {!isRematchAdvantage && (
-          <section className="toss-stage" aria-label="Coin toss">
-            <div className="toss-team-label toss-team-heads">
-              <span className="toss-side-label">HEADS</span>
-              <strong>{match.teamA?.name || 'Team A'}</strong>
-            </div>
-            <div className="toss-team-label toss-team-tails">
-              <span className="toss-side-label">TAILS</span>
-              <strong>{match.teamB?.name || 'Team B'}</strong>
-            </div>
+            <section className="toss-stage" aria-label="Coin toss">
+              <div className="toss-team-label toss-team-heads">
+                <span className="toss-side-label">HEADS</span>
+                <strong>{match.teamA?.name || 'Team A'}</strong>
+              </div>
+              <div className="toss-team-label toss-team-tails">
+                <span className="toss-side-label">TAILS</span>
+                <strong>{match.teamB?.name || 'Team B'}</strong>
+              </div>
 
-            <motion.div
-              className="toss-coin-scene"
-              animate={{
-                y: isTossing ? [0, -42, -88, -48, -76, -34, 0] : 0,
-              }}
-              transition={{
-                duration: isTossing ? 3.6 : reduceMotion ? 0.01 : 0.35,
-                times: [0, 0.14, 0.3, 0.48, 0.66, 0.83, 1],
-                ease: 'easeInOut',
-              }}
-              onAnimationComplete={() => {
-                if (!isTossing) return
-                finishCoinAnimation.current?.()
-                finishCoinAnimation.current = null
-              }}
-            >
               <motion.div
-                className="toss-coin-spin"
+                className="toss-coin-scene"
                 animate={{
-                  rotateY: isTossing || coinHasFlipped ? coinRotation : tossSideResult === 'tails' ? 180 : 0,
-                  rotateZ: isTossing ? [0, 16, -12, 10, -6, 3, 0] : 0,
+                  y: isTossing ? [0, -42, -88, -48, -76, -34, 0] : 0,
                 }}
                 transition={{
                   duration: isTossing ? 3.6 : reduceMotion ? 0.01 : 0.35,
                   times: [0, 0.14, 0.3, 0.48, 0.66, 0.83, 1],
-                  ease: isTossing ? [0.18, 0.68, 0.3, 1] : 'easeOut',
+                  ease: 'easeInOut',
+                }}
+                onAnimationComplete={() => {
+                  if (!isTossing) return
+                  finishCoinAnimation.current?.()
+                  finishCoinAnimation.current = null
                 }}
               >
-                <div className="toss-coin">
-                  <div className="toss-coin-face toss-coin-heads">
-                    <span className="toss-coin-mark">CA</span>
-                    <span>HEADS</span>
-                  </div>
-                  <div className="toss-coin-face toss-coin-tails">
-                    <Coins size={27} strokeWidth={1.4} />
-                    <span>TAILS</span>
-                  </div>
-                </div>
-              </motion.div>
-            </motion.div>
-
-            <AnimatePresence mode="wait">
-              {tossWinnerId ? (
                 <motion.div
-                  key="toss-result"
-                  className="toss-result"
-                  initial={reduceMotion ? false : { opacity: 0, y: 8, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={reduceMotion ? undefined : { opacity: 0, y: -5 }}
+                  className="toss-coin-spin"
+                  animate={{
+                    rotateY: isTossing || coinHasFlipped ? coinRotation : tossSideResult === 'tails' ? 180 : 0,
+                    rotateZ: isTossing ? [0, 16, -12, 10, -6, 3, 0] : 0,
+                  }}
+                  transition={{
+                    duration: isTossing ? 3.6 : reduceMotion ? 0.01 : 0.35,
+                    times: [0, 0.14, 0.3, 0.48, 0.66, 0.83, 1],
+                    ease: isTossing ? [0.18, 0.68, 0.3, 1] : 'easeOut',
+                  }}
                 >
-                  <span>{tossSideResult === 'heads' ? 'HEADS' : 'TAILS'} — THE TOSS GOES TO</span>
-                  <strong>{tossTeamName}</strong>
+                  <div className="toss-coin">
+                    <div className="toss-coin-face toss-coin-heads">
+                      <span className="toss-coin-mark">CA</span>
+                      <span>HEADS</span>
+                    </div>
+                    <div className="toss-coin-face toss-coin-tails">
+                      <Coins size={27} strokeWidth={1.4} />
+                      <span>TAILS</span>
+                    </div>
+                  </div>
                 </motion.div>
-              ) : (
-                <motion.p
-                  key="toss-prompt"
-                  className="toss-prompt"
-                  initial={reduceMotion ? false : { opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                >
-                  {isTossing ? 'The coin is in the air…' : 'Ready when you are, Umpire.'}
-                </motion.p>
-              )}
-            </AnimatePresence>
+              </motion.div>
 
-            {!tossWinnerId && (
-              <motion.button
-                type="button"
-                onClick={handleCoinFlip}
-                disabled={isTossing}
-                whileTap={reduceMotion ? undefined : { scale: 0.97 }}
-                className="toss-flip-button"
-              >
-                <Coins size={17} />
-                {isTossing ? 'Flipping…' : 'Flip the coin'}
-              </motion.button>
-            )}
-            {tossWinnerId && (
-              <button
-                type="button"
-                onClick={handleRetoss}
-                className="toss-retoss-button"
-              >
-                <RotateCcw size={13} /> Retoss
-              </button>
-            )}
-          </section>
+              <AnimatePresence mode="wait">
+                {tossWinnerId ? (
+                  <motion.div
+                    key="toss-result"
+                    className="toss-result"
+                    initial={reduceMotion ? false : { opacity: 0, y: 8, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={reduceMotion ? undefined : { opacity: 0, y: -5 }}
+                  >
+                    <span>{tossSideResult === 'heads' ? 'HEADS' : 'TAILS'} — THE TOSS GOES TO</span>
+                    <strong>{tossTeamName}</strong>
+                  </motion.div>
+                ) : (
+                  <motion.p
+                    key="toss-prompt"
+                    className="toss-prompt"
+                    initial={reduceMotion ? false : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                  >
+                    {isTossing ? 'The coin is in the air…' : 'Ready when you are, Umpire.'}
+                  </motion.p>
+                )}
+              </AnimatePresence>
+
+              {!tossWinnerId && (
+                <motion.button
+                  type="button"
+                  onClick={handleCoinFlip}
+                  disabled={isTossing}
+                  whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+                  className="toss-flip-button"
+                >
+                  <Coins size={17} />
+                  {isTossing ? 'Flipping…' : 'Flip the coin'}
+                </motion.button>
+              )}
+              {tossWinnerId && (
+                <button
+                  type="button"
+                  onClick={handleRetoss}
+                  className="toss-retoss-button"
+                >
+                  <RotateCcw size={13} /> Retoss
+                </button>
+              )}
+            </section>
           )}
 
           <AnimatePresence>
@@ -732,17 +740,17 @@ export default function UmpireUI() {
                 </div>
                 <p className="text-white/50 text-sm">Choose how they’ll start the match.</p>
                 <div className="toss-choice-grid" role="group" aria-label="Toss winner's decision">
-                {['bat', 'bowl'].map(c => (
-                  <button
-                    key={c}
-                    onClick={() => setTossChoice(c)}
-                    className={`toss-choice-button ${tossChoice === c ? 'toss-choice-selected' : ''}`}
-                    aria-pressed={tossChoice === c}
-                  >
-                    <span>{c === 'bat' ? 'Bat first' : 'Bowl first'}</span>
-                    <small>{c === 'bat' ? 'Set the target' : 'Chase the total'}</small>
-                  </button>
-                ))}
+                  {['bat', 'bowl'].map(c => (
+                    <button
+                      key={c}
+                      onClick={() => setTossChoice(c)}
+                      className={`toss-choice-button ${tossChoice === c ? 'toss-choice-selected' : ''}`}
+                      aria-pressed={tossChoice === c}
+                    >
+                      <span>{c === 'bat' ? 'Bat first' : 'Bowl first'}</span>
+                      <small>{c === 'bat' ? 'Set the target' : 'Chase the total'}</small>
+                    </button>
+                  ))}
                 </div>
                 <div className="toss-player-grid">
                   <label className="min-w-0">
@@ -884,7 +892,7 @@ export default function UmpireUI() {
         {/* Batsmen info */}
         <div className="grid grid-cols-2 gap-2">
           {[
-            { uid: innings.striker,    label: 'Striker *' },
+            { uid: innings.striker, label: 'Striker *' },
             { uid: innings.nonStriker, label: 'Non-Striker' },
           ].filter(({ uid }) => uid).map(({ uid, label }) => {
             const bat = innings.batting?.[uid]
@@ -982,9 +990,8 @@ export default function UmpireUI() {
               whileTap={{ scale: 0.88 }}
               onClick={() => handleRunButton(runs)}
               disabled={saving}
-              className={`umpire-btn border-2 ${color} ${
-                size === 'large' ? 'h-20 text-3xl col-span-1' : 'h-16 text-2xl'
-              } disabled:opacity-40`}
+              className={`umpire-btn border-2 ${color} ${size === 'large' ? 'h-20 text-3xl col-span-1' : 'h-16 text-2xl'
+                } disabled:opacity-40`}
             >
               {label}
             </motion.button>
@@ -1063,11 +1070,10 @@ export default function UmpireUI() {
                 <button
                   key={side}
                   onClick={() => setDismissedBatter(side)}
-                  className={`flex-1 py-2 rounded-xl text-sm font-semibold border transition-all ${
-                    dismissedBatter === side
+                  className={`flex-1 py-2 rounded-xl text-sm font-semibold border transition-all ${dismissedBatter === side
                       ? 'bg-danger text-white border-danger'
                       : 'bg-midnight-200 text-white/50 border-border'
-                  }`}
+                    }`}
                 >
                   {getPlayerName(side === 'striker' ? innings?.striker : innings?.nonStriker)}
                   {side === 'striker' ? ' *' : ''}
@@ -1084,11 +1090,10 @@ export default function UmpireUI() {
                 <button
                   key={wt}
                   onClick={() => setWicketType(wt)}
-                  className={`py-2 px-3 rounded-lg text-xs font-semibold border transition-all text-left ${
-                    wicketType === wt
+                  className={`py-2 px-3 rounded-lg text-xs font-semibold border transition-all text-left ${wicketType === wt
                       ? 'bg-danger/20 text-danger border-danger/50'
                       : 'bg-midnight-200 text-white/50 border-border hover:text-white'
-                  }`}
+                    }`}
                 >
                   {wt}
                 </button>
@@ -1124,6 +1129,8 @@ export default function UmpireUI() {
       <Modal
         isOpen={showBatsman}
         onClose={() => {
+          // A wicket cannot be completed until the incoming batter is selected.
+          if (mandatoryBatsmanSelection) return
           setShowBatsman(false)
           setBatsmanToReplace('')
         }}
@@ -1167,7 +1174,11 @@ export default function UmpireUI() {
       {/* ── SELECT BOWLER MODAL ── */}
       <Modal
         isOpen={showBowler}
-        onClose={() => setShowBowler(false)}
+        onClose={() => {
+          // When a wicket ends the over, the next bowler is also mandatory.
+          if (pendingBowlerAfterBatsman) return
+          setShowBowler(false)
+        }}
         title={currentBowlerHasBowled ? 'New Bowler' : 'Change Bowler'}
       >
         <div className="space-y-2">
